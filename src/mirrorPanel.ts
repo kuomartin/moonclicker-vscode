@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { MirrorConnection, type MirrorConnectionState } from "./mirrorConnection";
+import { ParameterSetChangeDetector } from "./parameterSetChange";
 import { FrameStalenessTracker, type StalenessState } from "./frameStaleness";
 import { saveTemplate, listTemplates, deleteTemplate, type TemplateRoi } from "./templateSync";
 import { startOcrTest, startVisionTest, stopRun } from "./visionTest";
@@ -316,8 +317,11 @@ function connectMirror(): void {
       staleness.disarm();
     }
   });
+  const parameterSets = new ParameterSetChangeDetector();
   mirror.onDidReceiveFrame((frame) => {
     staleness.noteFrame();
+    // 裝置端的顯示器轉向後在同一條連線換解析度：先讓 webview 重設解碼器，再送新 SPS 開頭的這一包。
+    if (parameterSets.changedBy(frame)) safePostMessage({ type: "reset" });
     postFrame(frame);
   });
   mirror.start(address, displayId, token);
