@@ -20,14 +20,14 @@ function sleep(ms) end
 function on_stop() end
 
 ---@class moonclicker.Screen
----@field width integer 目標顯示器的邏輯寬度。腳本啟動當下的快照，整場執行固定不變
----@field height integer 目標顯示器的邏輯高度。腳本啟動當下的快照，整場執行固定不變
----@field rotation integer `0..3`，對應 `Surface.ROTATION_*`。腳本啟動當下的快照，整場執行固定不變
+---@field width integer 目標顯示器目前的邏輯寬度。虛擬顯示被 App 轉向後，下一次讀取就是新的寬度
+---@field height integer 目標顯示器目前的邏輯高度。虛擬顯示被 App 轉向後，下一次讀取就是新的高度
+---@field rotation integer `0..3`，對應 `Surface.ROTATION_*`。虛擬顯示被 App 轉向後，下一次讀取就是新的值
 ---@field has_vision boolean 這個目標是否有影格來源（虛擬顯示或已開啟鏡像之實體螢幕為 `true`；實體螢幕未開鏡像呼叫 `vision.*` 會拋錯）
 ---@field is_mirror_active boolean 鏡像管線是否作用中（虛擬顯示一律為 `true`；實體螢幕依開啟狀態而定）
 
---- 唯讀欄位與鏡像管線控制方法。`width`/`height`/`rotation` 是啟動當下的快照，不會隨顯示器
---- 中途旋轉更新；`has_vision`/`is_mirror_active` 才是每次讀取都是即時值。
+--- 唯讀欄位與鏡像管線控制方法。每個欄位都是即時值：虛擬顯示在腳本執行中轉向時，`width`/`height`/`rotation`
+--- 跟著變，`vision.*` 也改看新方向的畫面。存在變數裡的值不會自己更新。實體螢幕不追蹤方向。
 ---@type moonclicker.Screen
 screen = {}
 

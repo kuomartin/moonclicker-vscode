@@ -429,6 +429,9 @@
     if (!msg) return;
     if (msg.type === "state") {
       renderState(msg.state);
+    } else if (msg.type === "reset") {
+      // 串流在同一條連線換了 SPS（裝置端的顯示器轉向）：JMuxer 只採用第一組 SPS，要重設才吃得下新解析度。
+      jmuxer?.reset();
     } else if (msg.type === "frame") {
       if (jmuxer && msg.data) {
         let nalu = msg.data;
